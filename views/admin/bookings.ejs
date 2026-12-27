@@ -1,0 +1,125 @@
+
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-5 mb-5">
+
+    <h2>Manage All Bookings</h2>
+    <p class="text-muted">
+        View all Guest bookings and their current status.
+    </p>
+
+    <hr>
+
+    <% if (allBookings.length === 0) { %>
+
+        <div class="alert alert-info">
+            No bookings found.
+        </div>
+
+    <% } else { %>
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-hover align-middle">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Property</th>
+                        <th>Guest</th>
+                        <th>Host</th>
+                        <th>Check-in</th>
+                        <th>Check-out</th>
+                        <th>Guests</th>
+                        <th>Total Price</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <% for (let booking of allBookings) { %>
+
+                        <tr>
+
+                            <td>
+                                <%= booking.listing
+                                    ? booking.listing.title
+                                    : "Property unavailable" %>
+                            </td>
+
+                            <td>
+                                <% if (booking.guest) { %>
+                                    <strong><%= booking.guest.username %></strong>
+                                    <br>
+                                    <small><%= booking.guest.email %></small>
+                                <% } else { %>
+                                    Guest unavailable
+                                <% } %>
+                            </td>
+
+                            <td>
+                                <% if (booking.host) { %>
+                                    <strong><%= booking.host.username %></strong>
+                                    <br>
+                                    <small><%= booking.host.email %></small>
+                                <% } else { %>
+                                    Host unavailable
+                                <% } %>
+                            </td>
+
+                            <td>
+                                <%= new Date(booking.checkIn).toLocaleDateString("en-IN") %>
+                            </td>
+
+                            <td>
+                                <%= new Date(booking.checkOut).toLocaleDateString("en-IN") %>
+                            </td>
+
+                            <td><%= booking.guests %></td>
+
+                            <td>
+                                ₹<%= Number(booking.totalPrice).toLocaleString("en-IN") %>
+                            </td>
+
+                            <td>
+
+                                <% if (booking.status === "Pending") { %>
+                                    <span class="badge bg-warning text-dark">
+                                        Pending
+                                    </span>
+
+                                <% } else if (booking.status === "Accepted") { %>
+                                    <span class="badge bg-success">
+                                        Accepted
+                                    </span>
+
+                                <% } else if (booking.status === "Rejected") { %>
+                                    <span class="badge bg-danger">
+                                        Rejected
+                                    </span>
+
+                                <% } else { %>
+                                    <span class="badge bg-secondary">
+                                        Cancelled
+                                    </span>
+                                <% } %>
+
+                            </td>
+
+                        </tr>
+
+                    <% } %>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    <% } %>
+
+    <a href="/admin/dashboard" class="btn btn-outline-dark mt-3">
+        Back to Admin Dashboard
+    </a>
+
+</div>

@@ -1,0 +1,114 @@
+
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-5 mb-5">
+
+    <h2>Manage All Properties</h2>
+    <p class="text-muted">View and manage all properties registered on Wanderlust.</p>
+
+    <hr>
+
+    <div class="mb-3">
+        <a href="/listing/new" class="btn btn-success">
+            Add New Property
+        </a>
+    </div>
+
+    <% if (allListings.length === 0) { %>
+
+        <div class="alert alert-info">
+            No properties found.
+        </div>
+
+    <% } else { %>
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-hover align-middle">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Property</th>
+                        <th>Location</th>
+                        <th>Price / Night</th>
+                        <th>Host</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <% for (let listing of allListings) { %>
+
+                        <tr>
+                            <td><%= listing.title %></td>
+
+                            <td>
+                                <%= listing.location %>, <%= listing.country %>
+                            </td>
+
+                            <td>
+                                ₹<%= Number(listing.price).toLocaleString("en-IN") %>
+                            </td>
+
+                            <td>
+                                <%= listing.owner
+                                    ? listing.owner.username
+                                    : "Host unavailable" %>
+                            </td>
+
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+
+                                    <% if (listing.isDeleted !== true) { %>
+
+                                        <a href="/listing/<%= listing._id %>"
+                                           class="btn btn-sm btn-outline-primary">
+                                            View
+                                        </a>
+
+                                        <a href="/listing/<%= listing._id %>/edit"
+                                           class="btn btn-sm btn-outline-warning">
+                                            Edit
+                                        </a>
+
+                                        <form
+                                            action="/listing/<%= listing._id %>?_method=DELETE"
+                                            method="POST"
+                                            onsubmit="return confirm('Are you sure you want to delete this property?');">
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-danger">
+                                                Delete
+                                            </button>
+
+                                        </form>
+
+                                    <% } else { %>
+
+                                        <span class="badge bg-secondary">
+                                            Deleted
+                                        </span>
+
+                                    <% } %>
+
+                                </div>
+                            </td>
+
+                        </tr>
+
+                    <% } %>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    <% } %>
+
+    <a href="/admin/dashboard" class="btn btn-outline-dark mt-3">
+        Back to Admin Dashboard
+    </a>
+
+</div>

@@ -1,0 +1,197 @@
+
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-4 mb-5">
+
+    <h3>Edit Listing</h3>
+    <p class="text-muted">Update your property details.</p>
+
+    <form
+        method="POST"
+        action="/listing/<%= listing._id %>?_method=PUT"
+        class="needs-validation"
+        enctype="multipart/form-data"
+        novalidate
+    >
+
+        <!-- TITLE -->
+        <div class="mb-3">
+            <label class="form-label" for="title">Title</label>
+            <input
+                id="title"
+                name="listing[title]"
+                value="<%= listing.title %>"
+                type="text"
+                class="form-control"
+                required
+                minlength="3"
+            />
+            <div class="invalid-feedback">
+                Please enter a title with at least 3 characters.
+            </div>
+        </div>
+
+        <!-- DESCRIPTION -->
+        <div class="mb-3">
+            <label class="form-label" for="description">Description</label>
+            <textarea
+                id="description"
+                name="listing[description]"
+                class="form-control"
+                required
+                minlength="10"
+            ><%= listing.description %></textarea>
+            <div class="invalid-feedback">
+                Please enter a description with at least 10 characters.
+            </div>
+        </div>
+
+        <!-- CURRENT IMAGE -->
+        <div class="mb-3">
+            <label class="form-label">Current Property Image</label>
+
+            <div>
+                <img
+                    src="<%= (listing.image && listing.image.url) || listing.image %>"
+                    alt="Current property image"
+                    style="width: 250px; height: 170px; object-fit: cover; border-radius: 10px;"
+                >
+            </div>
+        </div>
+
+        <!-- REPLACE IMAGE -->
+        <div class="mb-3">
+            <label class="form-label" for="image">
+                Replace Property Image (Optional)
+            </label>
+
+            <input
+                id="image"
+                name="listing[image]"
+                type="file"
+                class="form-control"
+                accept="image/jpeg,image/png,image/webp"
+            >
+
+            <small class="text-muted">
+                Accepted formats: JPG, JPEG, PNG, WEBP. Maximum size: 5 MB.
+                Leave empty to keep the current image.
+            </small>
+        </div>
+
+        <!-- PRICE AND COUNTRY -->
+        <div class="row">
+
+            <div class="mb-3 col-md-6">
+                <label class="form-label" for="price">
+                    Price per night
+                </label>
+                <input
+                    id="price"
+                    name="listing[price]"
+                    value="<%= listing.price %>"
+                    type="number"
+                    class="form-control"
+                    min="1"
+                    required
+                />
+                <div class="invalid-feedback">
+                    Price must be greater than zero.
+                </div>
+            </div>
+
+            <div class="mb-3 col-md-6">
+                <label class="form-label" for="country">Country</label>
+                <input
+                    id="country"
+                    name="listing[country]"
+                    value="<%= listing.country %>"
+                    type="text"
+                    class="form-control"
+                    required
+                />
+                <div class="invalid-feedback">
+                    Please enter a country.
+                </div>
+            </div>
+
+        </div>
+
+        <!-- PROPERTY CATEGORY -->
+        <div class="mb-3">
+            <label class="form-label" for="category">
+                Property Category
+            </label>
+
+            <select
+                id="category"
+                name="listing[category]"
+                class="form-select"
+                required
+            >
+
+                <option value="Beach"
+                    <%= listing.category === "Beach" ? "selected" : "" %>>
+                    Beach
+                </option>
+
+                <option value="Mountain"
+                    <%= listing.category === "Mountain" ? "selected" : "" %>>
+                    Mountain
+                </option>
+
+                <option value="Villa"
+                    <%= listing.category === "Villa" ? "selected" : "" %>>
+                    Villa
+                </option>
+
+                <option value="Apartment"
+                    <%= listing.category === "Apartment" ? "selected" : "" %>>
+                    Apartment
+                </option>
+
+                <option value="House"
+                    <%= listing.category === "House" ? "selected" : "" %>>
+                    House
+                </option>
+
+                <option value="Cabin"
+                    <%= listing.category === "Cabin" ? "selected" : "" %>>
+                    Cabin
+                </option>
+
+                <option value="Other"
+                    <%= !listing.category || listing.category === "Other" ? "selected" : "" %>>
+                    Other
+                </option>
+
+            </select>
+        </div>
+
+        <!-- LOCATION -->
+        <div class="mb-3">
+            <label class="form-label" for="location">Location</label>
+            <input
+                id="location"
+                name="listing[location]"
+                value="<%= listing.location %>"
+                type="text"
+                class="form-control"
+                required
+            />
+            <div class="invalid-feedback">
+                Please enter a location.
+            </div>
+        </div>
+
+        <!-- BUTTONS -->
+        <button type="submit" class="btn btn-dark">
+            Update Listing
+        </button>
+
+        <a href="/listings" class="btn btn-outline-secondary">
+            Cancel
+        </a>
+
+    </form>
+</div>

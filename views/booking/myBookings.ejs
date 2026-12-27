@@ -1,0 +1,119 @@
+
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-5 mb-5">
+
+    <h2>My Bookings</h2>
+    <p class="text-muted">View and manage your property booking requests.</p>
+
+    <hr>
+
+    <% if (myBookings.length === 0) { %>
+
+        <div class="alert alert-info">
+            You have not booked any properties yet.
+            <a href="/listings">Explore properties</a>
+        </div>
+
+    <% } else { %>
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-hover align-middle">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Property</th>
+                        <th>Check-in</th>
+                        <th>Check-out</th>
+                        <th>Guests</th>
+                        <th>Total Price</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <% for (let booking of myBookings) { %>
+
+                        <tr>
+
+                            <td>
+                                <% if (booking.listing) { %>
+                                    <a href="/listing/<%= booking.listing._id %>">
+                                        <%= booking.listing.title %>
+                                    </a>
+                                <% } else { %>
+                                    Property unavailable
+                                <% } %>
+                            </td>
+
+                            <td>
+                                <%= new Date(booking.checkIn).toLocaleDateString("en-IN") %>
+                            </td>
+
+                            <td>
+                                <%= new Date(booking.checkOut).toLocaleDateString("en-IN") %>
+                            </td>
+
+                            <td><%= booking.guests %></td>
+
+                            <td>
+                                ₹<%= Number(booking.totalPrice).toLocaleString("en-IN") %>
+                            </td>
+
+                            <td>
+                                <% if (booking.status === "Pending") { %>
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                <% } else if (booking.status === "Accepted") { %>
+                                    <span class="badge bg-success">Accepted</span>
+                                <% } else if (booking.status === "Rejected") { %>
+                                    <span class="badge bg-danger">Rejected</span>
+                                <% } else { %>
+                                    <span class="badge bg-secondary">Cancelled</span>
+                                <% } %>
+                            </td>
+
+                            <td>
+                                <% if (booking.listing) { %>
+                                    <a href="/listing/<%= booking.listing._id %>"
+                                       class="btn btn-sm btn-outline-dark mb-1">
+                                        View Property
+                                    </a>
+                                <% } %>
+
+                                <% if (
+                                    ["Pending", "Accepted"].includes(booking.status) &&
+                                    new Date(booking.checkIn) > new Date()
+                                ) { %>
+
+                                    <form
+                                        action="/my-bookings/<%= booking._id %>/cancel"
+                                        method="POST"
+                                        onsubmit="return confirm('Are you sure you want to cancel this booking?');"
+                                    >
+                                        <button type="submit"
+                                                class="btn btn-sm btn-danger mt-1">
+                                            Cancel Booking
+                                        </button>
+                                    </form>
+
+                                <% } else { %>
+                                    <small class="text-muted">No cancellation available</small>
+                                <% } %>
+                            </td>
+
+                        </tr>
+
+                    <% } %>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    <% } %>
+
+</div>

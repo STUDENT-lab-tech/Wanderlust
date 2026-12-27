@@ -1,0 +1,125 @@
+
+<% layout("/layouts/boilerplate") %>
+
+<div class="container">
+
+    <!-- Hero Section -->
+    <section class="p-5 mb-5 rounded-4 text-white"
+        style="
+            background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)),
+            url('https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1600&q=80')
+            center/cover;
+            min-height: 430px;
+            display: flex;
+            align-items: center;
+        ">
+
+        <div class="col-md-8">
+
+            <h1 class="display-3 fw-bold text-white">
+                Find Your Perfect Getaway
+            </h1>
+
+            <p class="fs-5 mt-3">
+                Discover beautiful stays, explore amazing destinations
+                and create unforgettable travel memories.
+            </p>
+
+            <a href="/listings" class="btn btn-light btn-lg mt-3">
+                Explore Listings
+                <i class="fa-solid fa-arrow-right ms-2"></i>
+            </a>
+
+            <a href="/listing/new" class="btn btn-outline-light btn-lg mt-3 ms-2">
+                Add Your Property
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- Featured Listings -->
+    <section class="mb-5">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+
+            <div>
+                <h2>Featured Destinations</h2>
+                <p class="text-muted">
+                    Explore some amazing places to stay.
+                </p>
+            </div>
+
+            <a href="/listings" class="btn btn-outline-dark">
+                View All
+            </a>
+
+        </div>
+
+        <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 g-4">
+
+            <% for (let listing of featuredListings) { %>
+
+                <div class="col">
+
+                    <a
+                        href="/listing/<%= listing._id %>"
+                        class="text-decoration-none text-dark"
+                    >
+
+                        <div class="card h-100 shadow-sm border-0">
+
+                            <img
+                                src="<%= (listing.image && listing.image.url) || listing.image || 'https://placehold.co/600x400?text=Image+Not+Available' %>"
+                                class="card-img-top"
+                                alt="<%= listing.title %>"
+                                style="height: 220px; object-fit: cover;"
+                                onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+Not+Available';"
+                            />
+
+                            <div class="card-body">
+
+                                <h5 class="card-title">
+                                    <%= listing.title %>
+                                </h5>
+
+                                <p class="text-muted">
+                                    <%= listing.location %>,
+                                    <%= listing.country %>
+                                </p>
+
+                                <strong>
+                                    ₹<%= Number(listing.price).toLocaleString("en-IN") %>
+                                    / night
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+            <% } %>
+
+        </div>
+
+        <% if (featuredListings.length === 0) { %>
+
+            <div class="text-center py-5">
+                <h4>Start Your Journey</h4>
+                <p class="text-muted">
+                    No listings are available yet.
+                </p>
+
+                <a href="/listing/new" class="btn btn-dark">
+                    Add First Listing
+                </a>
+            </div>
+
+        <% } %>
+
+    </section>
+
+</div>

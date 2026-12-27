@@ -1,0 +1,368 @@
+
+<% layout("/layouts/boilerplate") %>
+
+<br>
+
+<div class="row">
+    <div class="col-8 offset-2">
+
+        <h3>Create a New Listing</h3>
+        <br>
+
+        <form
+            method="POST"
+            action="/listing"
+            id="listingForm"
+            enctype="multipart/form-data"
+        >
+
+            <div class="mb-3">
+                <label for="title" class="form-label">Title</label>
+                <input
+                    id="title"
+                    name="listing[title]"
+                    placeholder="Add a catchy title"
+                    type="text"
+                    class="form-control"
+                    required
+                >
+            </div>
+
+            <div class="mb-3">
+                <label for="description" class="form-label">Description</label>
+                <textarea
+                    id="description"
+                    name="listing[description]"
+                    placeholder="Enter description"
+                    class="form-control"
+                    required
+                ></textarea>
+            </div>
+
+            <!-- CLOUDINARY IMAGE UPLOAD -->
+            <div class="mb-3">
+                <label for="image" class="form-label">
+                    Upload Property Image
+                </label>
+
+                <input
+                    id="image"
+                    name="listing[image]"
+                    type="file"
+                    class="form-control"
+                    accept="image/jpeg,image/png,image/webp"
+                    required
+                >
+
+                <small class="text-muted">
+                    Accepted formats: JPG, JPEG, PNG, WEBP. Maximum size: 5 MB.
+                </small>
+            </div>
+
+            <div class="row">
+
+                <div class="mb-3 col-md-4">
+                    <label for="price" class="form-label">
+                        Price per night
+                    </label>
+                    <input
+                        id="price"
+                        name="listing[price]"
+                        placeholder="1200"
+                        type="number"
+                        class="form-control"
+                        min="1"
+                        required
+                    >
+                </div>
+
+                <div class="mb-3 col-md-8">
+                    <label for="country" class="form-label">
+                        Country
+                    </label>
+                    <input
+                        id="country"
+                        name="listing[country]"
+                        placeholder="India"
+                        type="text"
+                        class="form-control"
+                        value="India"
+                        required
+                    >
+                </div>
+
+            </div>
+
+            <div class="mb-3">
+                <label for="category" class="form-label">
+                    Property Category
+                </label>
+
+                <select
+                    id="category"
+                    name="listing[category]"
+                    class="form-select"
+                    required
+                >
+                    <option value="" disabled selected>
+                        Select Category
+                    </option>
+
+                    <option value="Beach">Beach</option>
+                    <option value="Mountain">Mountain</option>
+                    <option value="Villa">Villa</option>
+                    <option value="Apartment">Apartment</option>
+                    <option value="House">House</option>
+                    <option value="Cabin">Cabin</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="location" class="form-label">
+                    Location
+                </label>
+                <input
+                    id="location"
+                    name="listing[location]"
+                    placeholder="Yermala, Solapur"
+                    type="text"
+                    class="form-control"
+                    required
+                >
+            </div>
+
+            <!-- MAP LOCATION PICKER -->
+            <div class="mt-4 mb-3">
+
+                <h5>Select Property Location on Map</h5>
+
+                <p class="text-muted">
+                    Search your property location or click directly
+                    on the map to select its exact position.
+                </p>
+
+                <div class="input-group mb-3">
+
+                    <input
+                        type="text"
+                        id="mapSearch"
+                        class="form-control"
+                        placeholder="Example: Yermala, Solapur, Maharashtra, India"
+                    >
+
+                    <button
+                        type="button"
+                        class="btn btn-dark"
+                        id="searchMapBtn"
+                    >
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        Search
+                    </button>
+
+                </div>
+
+                <div
+                    id="listingMap"
+                    style="height: 400px; width: 100%; border-radius: 12px;"
+                ></div>
+
+                <p class="text-success mt-2" id="mapMessage">
+                    <i class="fa-solid fa-location-dot"></i>
+                    No location selected yet.
+                </p>
+
+                <input
+                    type="hidden"
+                    name="listing[latitude]"
+                    id="latitude"
+                >
+
+                <input
+                    type="hidden"
+                    name="listing[longitude]"
+                    id="longitude"
+                >
+
+            </div>
+
+            <br>
+
+            <button type="submit" class="btn btn-dark add-btn">
+                Add Listing
+            </button>
+
+        </form>
+
+    </div>
+</div>
+
+<br><br>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    if (typeof L === "undefined") {
+        alert("Map library could not load. Please refresh the page.");
+        return;
+    }
+
+    const map = L.map("listingMap").setView(
+        [20.5937, 78.9629],
+        5
+    );
+
+    L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            attribution: '&copy; OpenStreetMap contributors'
+        }
+    ).addTo(map);
+
+    let marker = null;
+
+    const latitudeInput = document.getElementById("latitude");
+    const longitudeInput = document.getElementById("longitude");
+    const mapMessage = document.getElementById("mapMessage");
+
+    function selectLocation(lat, lon) {
+
+        latitudeInput.value = Number(lat).toFixed(7);
+        longitudeInput.value = Number(lon).toFixed(7);
+
+        mapMessage.textContent =
+            `Location selected! Latitude: ${latitudeInput.value}, Longitude: ${longitudeInput.value}`;
+
+        mapMessage.className = "text-success mt-2";
+
+        if (marker) {
+            marker.setLatLng([lat, lon]);
+        } else {
+
+            marker = L.marker([lat, lon], {
+                draggable: true
+            }).addTo(map);
+
+            marker.on("dragend", function () {
+                const position = marker.getLatLng();
+                selectLocation(position.lat, position.lng);
+            });
+        }
+
+        map.setView([lat, lon], 15);
+    }
+
+    map.on("click", function (event) {
+        selectLocation(event.latlng.lat, event.latlng.lng);
+    });
+
+    document.getElementById("searchMapBtn")
+        .addEventListener("click", async function () {
+
+            const searchText = document
+                .getElementById("mapSearch")
+                .value.trim();
+
+            const location = document
+                .getElementById("location")
+                .value.trim();
+
+            const country = document
+                .getElementById("country")
+                .value.trim();
+
+            const query = searchText ||
+                `${location}, Solapur, Maharashtra, ${country}`;
+
+            if (!query.replace(/,/g, "").trim()) {
+                alert("Please enter a location to search.");
+                return;
+            }
+
+            const searchButton = this;
+
+            searchButton.disabled = true;
+            searchButton.innerHTML = "Searching...";
+
+            try {
+
+                const url =
+                    `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=${encodeURIComponent(query)}`;
+
+                const response = await fetch(url, {
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error("Location search failed.");
+                }
+
+                const data = await response.json();
+
+                if (!data || data.length === 0) {
+
+                    mapMessage.textContent =
+                        "Location not found. Try another search.";
+
+                    mapMessage.className = "text-danger mt-2";
+                    return;
+                }
+
+                const result = data[0];
+
+                selectLocation(
+                    Number(result.lat),
+                    Number(result.lon)
+                );
+
+                mapMessage.textContent =
+                    "Location selected: " + result.display_name;
+
+            } catch (error) {
+
+                console.error("Map search error:", error);
+
+                mapMessage.textContent =
+                    "Unable to search location. Please try again.";
+
+                mapMessage.className = "text-danger mt-2";
+
+            } finally {
+
+                searchButton.disabled = false;
+
+                searchButton.innerHTML =
+                    '<i class="fa-solid fa-magnifying-glass"></i> Search';
+            }
+        });
+
+    document.getElementById("listingForm")
+        .addEventListener("submit", function (event) {
+
+            if (
+                latitudeInput.value === "" ||
+                longitudeInput.value === ""
+            ) {
+
+                event.preventDefault();
+
+                alert(
+                    "Please search and select your property location on the map before submitting."
+                );
+
+                document.getElementById("listingMap")
+                    .scrollIntoView({
+                        behavior: "smooth",
+                        block: "center"
+                    });
+            }
+        });
+
+    setTimeout(function () {
+        map.invalidateSize();
+    }, 300);
+
+});
+</script>

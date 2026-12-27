@@ -1,0 +1,72 @@
+
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-5 mb-5">
+
+    <h2>Admin Dashboard</h2>
+    <p class="text-muted">Manage and monitor the Wanderlust platform.</p>
+
+    <hr>
+
+    <div class="row g-4">
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card shadow-sm text-center p-3">
+                <h6 class="text-muted">Total Users</h6>
+                <h2><%= totalUsers %></h2>
+                <a href="/admin/users" class="btn btn-outline-primary btn-sm">
+                    Manage Users
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card shadow-sm text-center p-3">
+                <h6 class="text-muted">Total Hosts</h6>
+                <h2><%= totalHosts %></h2>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card shadow-sm text-center p-3">
+                <h6 class="text-muted">Total Properties</h6>
+                <h2><%= totalListings %></h2>
+                <a href="/admin/listings" class="btn btn-outline-primary btn-sm">
+                    Manage Properties
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card shadow-sm text-center p-3">
+                <h6 class="text-muted">Total Bookings</h6>
+                <h2><%= totalBookings %></h2>
+                <a href="/admin/bookings" class="btn btn-outline-primary btn-sm">
+                    Manage Bookings
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <hr class="my-4">
+
+    <h4>Admin Operations</h4>
+
+    <div class="d-flex flex-wrap gap-3 mt-3">
+
+        <a href="/admin/users" class="btn btn-dark">
+            Manage Users
+        </a>
+
+        <a href="/admin/listings" class="btn btn-dark">
+            Manage Properties
+        </a>
+
+        <a href="/admin/bookings" class="btn btn-dark">
+            Manage Bookings
+        </a>
+
+    </div>
+
+</div>

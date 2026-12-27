@@ -1,0 +1,450 @@
+
+<% layout("/layouts/boilerplate") %>
+
+<%
+    const listingOwnerId = listing.owner
+        ? (listing.owner._id || listing.owner)
+        : null;
+
+    const currentUserId = currUser ? currUser._id : null;
+
+    const isOwner = currUser &&
+        listingOwnerId &&
+        String(listingOwnerId) === String(currentUserId);
+
+    const canManageListing = currUser && (
+        currUser.role === "admin" || isOwner
+    );
+%>
+
+<div class="container mt-4 mb-5">
+
+    <h3><%= listing.title %></h3>
+
+    <p class="text-muted">Listed by Wanderlust</p>
+
+    <div class="row mt-4">
+
+        <!-- PROPERTY IMAGE -->
+        <div class="col-md-7">
+
+            <img
+                src="<%= (listing.image && listing.image.url) || listing.image || 'https://placehold.co/900x600?text=Image+Not+Available' %>"
+                alt="<%= listing.title %>"
+                class="img-fluid rounded shadow-sm"
+                style="width: 100%; max-height: 450px; object-fit: cover;"
+                onerror="this.onerror=null; this.src='https://placehold.co/900x600?text=Image+Not+Available';"
+            />
+
+        </div>
+
+        <!-- PROPERTY DETAILS -->
+        <div class="col-md-5 mt-4 mt-md-0">
+
+            <h4>Listing Details</h4>
+            <hr>
+
+            <p>
+                <strong>Description:</strong>
+                <%= listing.description %>
+            </p>
+
+            <p>
+                <strong>Price:</strong>
+                ₹<%= Number(listing.price).toLocaleString("en-IN") %> / night
+            </p>
+
+            <p>
+                <strong>Category:</strong>
+                <%= listing.category || "Other" %>
+            </p>
+
+            <p>
+                <strong>Location:</strong>
+                <%= listing.location %>
+            </p>
+
+            <p>
+                <strong>Country:</strong>
+                <%= listing.country %>
+            </p>
+
+            <hr>
+
+            <!-- EDIT AND DELETE BUTTONS -->
+            <% if (canManageListing) { %>
+
+                <div class="d-flex gap-2 flex-wrap">
+
+                    <a
+                        href="/listing/<%= listing._id %>/edit"
+                        class="btn btn-dark"
+                    >
+                        <i class="fa-solid fa-pen"></i>
+                        Edit
+                    </a>
+
+                    <form
+                        method="POST"
+                        action="/listing/<%= listing._id %>?_method=DELETE"
+                        onsubmit="return confirm('Are you sure you want to delete this listing?');"
+                    >
+
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fa-solid fa-trash"></i>
+                            Delete
+                        </button>
+
+                    </form>
+
+                </div>
+
+            <% } %>
+
+            <a href="/listings" class="btn btn-outline-secondary mt-3">
+                Back to All Listings
+            </a>
+
+        </div>
+
+    </div>
+
+    <hr class="my-5">
+
+    <!-- BOOKING SECTION -->
+    <div class="row">
+
+        <div class="col-md-7">
+
+            <h4>Book This Property</h4>
+
+            <p class="text-muted">
+                Select your travel dates and number of guests.
+            </p>
+
+            <% if (!currUser) { %>
+
+                <div class="alert alert-info">
+                    Please <a href="/login">Login</a> to book this property.
+                </div>
+
+            <% } else if (isOwner) { %>
+
+                <div class="alert alert-warning">
+                    You cannot book your own property.
+                </div>
+
+            <% } else { %>
+
+                <div class="card shadow-sm p-4">
+
+                    <h5 class="mb-3">
+                        ₹<%= Number(listing.price).toLocaleString("en-IN") %>
+                        <small class="text-muted">/ night</small>
+                    </h5>
+
+                    <form
+                        action="/listing/<%= listing._id %>/book"
+                        method="POST"
+                    >
+
+                        <div class="mb-3">
+                            <label class="form-label" for="checkIn">
+                                Check-in Date
+                            </label>
+
+                            <input
+                                type="date"
+                                id="checkIn"
+                                name="checkIn"
+                                class="form-control"
+                                required
+                            >
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="checkOut">
+                                Check-out Date
+                            </label>
+
+                            <input
+                                type="date"
+                                id="checkOut"
+                                name="checkOut"
+                                class="form-control"
+                                required
+                            >
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="guests">
+                                Number of Guests
+                            </label>
+
+                            <input
+                                type="number"
+                                id="guests"
+                                name="guests"
+                                class="form-control"
+                                min="1"
+                                max="20"
+                                value="1"
+                                required
+                            >
+                        </div>
+
+                        <button type="submit" class="btn btn-dark w-100">
+                            <i class="fa-solid fa-calendar-check"></i>
+                            Book Now
+                        </button>
+
+                    </form>
+
+                </div>
+
+            <% } %>
+
+        </div>
+
+    </div>
+
+    <!-- GUEST REVIEWS -->
+    <hr class="my-5">
+
+    <h3>Guest Reviews</h3>
+
+    <!-- REVIEW SUBMISSION FORM -->
+    <% if (currUser && !isOwner) { %>
+
+        <div class="card shadow-sm my-4">
+
+            <div class="card-body">
+
+                <h5>Write a Review</h5>
+
+                <form
+                    action="/listing/<%= listing._id %>/reviews"
+                    method="POST"
+                >
+
+                    <div class="mb-3">
+
+                        <label class="form-label">Your Rating</label>
+
+                        <select name="rating" class="form-select" required>
+
+                            <option value="">Select Rating</option>
+                            <option value="5">★★★★★ - Excellent</option>
+                            <option value="4">★★★★ - Very Good</option>
+                            <option value="3">★★★ - Good</option>
+                            <option value="2">★★ - Fair</option>
+                            <option value="1">★ - Poor</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">Your Review</label>
+
+                        <textarea
+                            name="comment"
+                            class="form-control"
+                            rows="4"
+                            minlength="5"
+                            maxlength="1000"
+                            placeholder="Share your experience..."
+                            required
+                        ></textarea>
+
+                    </div>
+
+                    <button type="submit" class="btn btn-dark">
+                        Submit Review
+                    </button>
+
+                </form>
+
+                <small class="text-muted d-block mt-2">
+                    Only guests with a completed accepted booking can submit a review.
+                </small>
+
+            </div>
+
+        </div>
+
+    <% } %>
+
+    
+<!-- DISPLAY REVIEWS -->
+<% if (reviews.length === 0) { %>
+
+    <div class="alert alert-info mt-3">
+        No reviews yet. Be the first to review this property after your stay!
+    </div>
+
+<% } else { %>
+
+    <% for (let review of reviews) { %>
+
+        <%
+            const reviewAuthorId = review.author
+                ? (review.author._id || review.author)
+                : null;
+
+            const isReviewAuthor = currUser &&
+                reviewAuthorId &&
+                String(reviewAuthorId) === String(currUser._id);
+        %>
+
+        <div class="card mb-3 shadow-sm">
+
+            <div class="card-body">
+
+                <h5>
+                    <%= review.author ? review.author.username : "Guest" %>
+                </h5>
+
+                <p class="text-warning mb-2">
+                    <% for (let i = 1; i <= 5; i++) { %>
+                        <%= i <= review.rating ? "★" : "☆" %>
+                    <% } %>
+                </p>
+
+                <p><%= review.comment %></p>
+
+                <small class="text-muted">
+                    <%= new Date(review.createdAt).toLocaleDateString("en-IN") %>
+                </small>
+
+                <% if (isReviewAuthor) { %>
+
+                    <hr>
+
+                    <div class="d-flex gap-2">
+
+                        <button
+                            class="btn btn-sm btn-outline-dark"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#editReview<%= review._id %>"
+                        >
+                            <i class="fa-solid fa-pen"></i> Edit
+                        </button>
+
+                        <form
+                            method="POST"
+                            action="/listing/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE"
+                            onsubmit="return confirm('Are you sure you want to delete this review?');"
+                        >
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="fa-solid fa-trash"></i> Delete
+                            </button>
+                        </form>
+
+                    </div>
+
+                    <div class="collapse mt-3" id="editReview<%= review._id %>">
+
+                        <form
+                            method="POST"
+                            action="/listing/<%= listing._id %>/reviews/<%= review._id %>?_method=PUT"
+                        >
+
+                            <div class="mb-3">
+                                <label class="form-label">Rating</label>
+
+                                <select name="rating" class="form-select" required>
+                                    <% for (let i = 5; i >= 1; i--) { %>
+                                        <option
+                                            value="<%= i %>"
+                                            <%= Number(review.rating) === i ? "selected" : "" %>
+                                        >
+                                            <%= i %> Star<%= i > 1 ? "s" : "" %>
+                                        </option>
+                                    <% } %>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Comment</label>
+
+                                <textarea
+                                    name="comment"
+                                    class="form-control"
+                                    rows="3"
+                                    minlength="5"
+                                    maxlength="1000"
+                                    required
+                                ><%= review.comment %></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-dark">
+                                Update Review
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                <% } %>
+
+            </div>
+
+        </div>
+
+    <% } %>
+
+<% } %>
+
+    <!-- PROPERTY LOCATION MAP -->
+    <div class="mt-5 mb-4">
+
+        <h4>Where you'll be</h4>
+
+        <p class="text-muted">
+            <i class="fa-solid fa-location-dot"></i>
+            <%= listing.location %>, <%= listing.country %>
+        </p>
+
+        <div
+            id="propertyMap"
+            data-latitude="<%= listing.latitude ?? '' %>"
+            data-longitude="<%= listing.longitude ?? '' %>"
+            data-location="<%= listing.location %>"
+            data-country="<%= listing.country %>"
+            style="height: 400px; width: 100%; border-radius: 12px;"
+        ></div>
+
+    </div>
+
+</div>
+
+<script>
+    const checkIn = document.getElementById("checkIn");
+    const checkOut = document.getElementById("checkOut");
+
+    if (checkIn && checkOut) {
+
+        const today = new Date();
+
+        const localToday = new Date(
+            today.getTime() - today.getTimezoneOffset() * 60000
+        ).toISOString().split("T")[0];
+
+        checkIn.min = localToday;
+        checkOut.min = localToday;
+
+        checkIn.addEventListener("change", function () {
+
+            checkOut.min = checkIn.value;
+
+            if (checkOut.value && checkOut.value <= checkIn.value) {
+                checkOut.value = "";
+            }
+
+        });
+
+    }
+</script>

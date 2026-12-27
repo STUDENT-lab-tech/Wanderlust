@@ -1,0 +1,247 @@
+
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-4 mb-5">
+
+    <!-- PAGE HEADING -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3>Explore All Listings</h3>
+            <p class="text-muted">Discover amazing places to stay.</p>
+        </div>
+
+        <% if (currUser && (currUser.role === "admin" || currUser.isHost)) { %>
+            <a href="/listing/new" class="btn btn-dark">
+                <i class="fa-solid fa-plus"></i> Add Listing
+            </a>
+        <% } %>
+    </div>
+
+    <!-- SEARCH AND FILTER -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+
+            <form action="/listing" method="GET">
+
+                <div class="row g-3 align-items-end">
+
+                    <!-- LOCATION -->
+                    <div class="col-lg-3 col-md-6">
+                        <label class="form-label">Location</label>
+                        <input
+                            type="text"
+                            name="location"
+                            class="form-control"
+                            placeholder="e.g. Pune"
+                            value="<%= location || '' %>"
+                        >
+                    </div>
+
+                    <!-- COUNTRY -->
+                    <div class="col-lg-3 col-md-6">
+                        <label class="form-label">Country</label>
+                        <input
+                            type="text"
+                            name="country"
+                            class="form-control"
+                            placeholder="e.g. India"
+                            value="<%= country || '' %>"
+                        >
+                    </div>
+
+                    <!-- CATEGORY -->
+                    <div class="col-lg-3 col-md-6">
+                        <label class="form-label">Property Category</label>
+                        <select name="category" class="form-select">
+                            <option value="">All Categories</option>
+
+                            <% const categories = ["Beach", "Mountain", "Villa", "Apartment", "House", "Cabin", "Other"]; %>
+
+                            <% categories.forEach(cat => { %>
+                                <option
+                                    value="<%= cat %>"
+                                    <%= category === cat ? "selected" : "" %>
+                                >
+                                    <%= cat %>
+                                </option>
+                            <% }) %>
+                        </select>
+                    </div>
+
+                    <!-- SORTING -->
+                    <div class="col-lg-3 col-md-6">
+                        <label class="form-label">Sort By</label>
+                        <select name="sort" class="form-select">
+
+                            <option value="newest" <%= sort === "newest" ? "selected" : "" %>>
+                                Newest First
+                            </option>
+
+                            <option value="low-to-high" <%= sort === "low-to-high" ? "selected" : "" %>>
+                                Price: Low to High
+                            </option>
+
+                            <option value="high-to-low" <%= sort === "high-to-low" ? "selected" : "" %>>
+                                Price: High to Low
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <!-- MINIMUM PRICE -->
+                    <div class="col-lg-3 col-md-6">
+                        <label class="form-label">Minimum Price (₹)</label>
+                        <input
+                            type="number"
+                            name="minPrice"
+                            class="form-control"
+                            min="0"
+                            placeholder="Min price"
+                            value="<%= minPrice || '' %>"
+                        >
+                    </div>
+
+                    <!-- MAXIMUM PRICE -->
+                    <div class="col-lg-3 col-md-6">
+                        <label class="form-label">Maximum Price (₹)</label>
+                        <input
+                            type="number"
+                            name="maxPrice"
+                            class="form-control"
+                            min="0"
+                            placeholder="Max price"
+                            value="<%= maxPrice || '' %>"
+                        >
+                    </div>
+
+                    <!-- SEARCH BUTTON -->
+                    <div class="col-lg-3 col-md-6">
+                        <button type="submit" class="btn btn-dark w-100">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            Apply Filters
+                        </button>
+                    </div>
+
+                    <!-- RESET BUTTON -->
+                    <div class="col-lg-3 col-md-6">
+                        <a href="/listing" class="btn btn-outline-secondary w-100">
+                            Reset Filters
+                        </a>
+                    </div>
+
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- LISTING COUNT -->
+    <p class="text-muted mb-3">
+        Showing <strong><%= allListing.length %></strong> properties
+    </p>
+
+    <!-- PROPERTY CARDS -->
+    <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 g-4">
+
+        <% for (let listing of allListing) { %>
+
+            <div class="col">
+
+                <div class="card h-100 border-0 shadow-sm listing-card">
+
+                    <!-- PROPERTY IMAGE -->
+                    <a
+                        href="/listing/<%= listing._id %>"
+                        class="text-decoration-none text-dark"
+                    >
+                        <img
+                            src="<%= (listing.image && listing.image.url) || listing.image || 'https://placehold.co/600x400?text=Image+Not+Available' %>"
+                            class="card-img-top"
+                            alt="<%= listing.title %>"
+                            style="height: 220px; object-fit: cover;"
+                            onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+Not+Available';"
+                        />
+                    </a>
+
+                    <!-- PROPERTY DETAILS -->
+                    <div class="card-body">
+
+                        <div class="d-flex justify-content-between align-items-start">
+
+                            <a
+                                href="/listing/<%= listing._id %>"
+                                class="text-decoration-none text-dark"
+                            >
+                                <h5 class="card-title">
+                                    <%= listing.title %>
+                                </h5>
+                            </a>
+
+                            <!-- WISHLIST BUTTON -->
+                            <% if (currUser) { %>
+
+                                <form
+                                    action="/listing/<%= listing._id %>/wishlist"
+                                    method="POST"
+                                >
+                                    <button
+                                        type="submit"
+                                        class="btn btn-sm btn-outline-danger"
+                                        title="Save to Wishlist"
+                                    >
+                                        <i class="fa-regular fa-heart"></i>
+                                    </button>
+                                </form>
+
+                            <% } %>
+
+                        </div>
+
+                        <!-- LOCATION -->
+                        <p class="text-muted mb-2">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <%= listing.location %>,
+                            <%= listing.country %>
+                        </p>
+
+                        <!-- CATEGORY -->
+                        <p class="mb-2">
+                            <span class="badge bg-light text-dark border">
+                                <%= listing.category || "Other" %>
+                            </span>
+                        </p>
+
+                        <!-- PRICE -->
+                        <p class="card-text">
+                            <strong>
+                                ₹<%= Number(listing.price).toLocaleString("en-IN") %>
+                            </strong>
+                            / night
+                        </p>
+
+                    </div>
+                </div>
+            </div>
+
+        <% } %>
+
+    </div>
+
+    <!-- NO LISTINGS FOUND -->
+    <% if (allListing.length === 0) { %>
+
+        <div class="text-center mt-5">
+            <h5>No listings found.</h5>
+
+            <p class="text-muted">
+                Try changing your search or filters.
+            </p>
+
+            <a href="/listing" class="btn btn-dark">
+                View All Listings
+            </a>
+        </div>
+
+    <% } %>
+
+</div>
